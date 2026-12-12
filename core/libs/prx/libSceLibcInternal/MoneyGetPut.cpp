@@ -179,12 +179,25 @@ std::string StringText(const GuestLocale::String& value) {
     return std::string(value.capacity > GuestLocale::StringInlineCapacity ? value.pointer : value.buffer, value.size);
 }
 
+class GuestStringRelease {
+public:
+    explicit GuestStringRelease(GuestLocale::String& value) : value(value) {}
+    GuestStringRelease(const GuestStringRelease&) = delete;
+    GuestStringRelease& operator=(const GuestStringRelease&) = delete;
+
+    ~GuestStringRelease() {
+        if (value.capacity > GuestLocale::StringInlineCapacity) LibcReleaseStringStorage_nid_no_patch(&value);
+    }
+
+private:
+    GuestLocale::String& value;
+};
+
 std::string TakeString(MpunctText method, const GuestLocale::Facet* facet) {
     GuestLocale::String value{};
     method(&value, facet);
-    std::string text = StringText(value);
-    if (value.capacity > GuestLocale::StringInlineCapacity) LibcReleaseStringStorage_nid_no_patch(&value);
-    return text;
+    const GuestStringRelease release(value);
+    return StringText(value);
 }
 
 std::size_t AtomIndex(const char* atoms, std::size_t count, char character) {

@@ -249,6 +249,9 @@ void CheckLongDouble(Locale& locale) {
     g_local.fractionDigits = 0;
     Require(PutUnits(locale, false, 0, 0, 1234.0L) == "1.234*", "long double: no decimal point without fraction digits");
     g_local.fractionDigits = 2;
+    g_local.symbol = "EUR long currency symbol";
+    Require(PutUnits(locale, false, ShowBase, 0, 123456.0L) == "1.234,56*EUR long currency symbol", "long double: a symbol beyond the inline buffer");
+    g_local.symbol = "EUR";
 }
 
 void CheckDigits(Locale& locale) {
